@@ -1,2 +1,0 @@
-- composer require symfony/validator
-- utilisation de DevelopmentUserProvider.php pour avoir un user pendant la phase de développement en attendant l'authentification.
