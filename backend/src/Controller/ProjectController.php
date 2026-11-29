@@ -10,6 +10,8 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Serializer\Exception\NotEncodableValueException;
+use Symfony\Component\Serializer\SerializerInterface;
 
 #[Route('/api', name: 'app_project')]
 final class ProjectController extends AbstractController
@@ -18,25 +20,21 @@ final class ProjectController extends AbstractController
     public function create(
         Request $request,
         ProjectService $projectService,
+        SerializerInterface $serializer,
         // le temps du développement
         DevelopmentUserProvider $userProvider,
     ): JsonResponse {
         try {
-            $data = json_decode(
+            $dto = $serializer->deserialize(
                 $request->getContent(),
-                true,
-                512,
-                JSON_THROW_ON_ERROR
+                ProjectCreateDto::class,
+                'json'
             );
-        } catch (\JsonException $e) {
+        } catch (NotEncodableValueException $e) {
             return $this->json([
                 'message' => 'Le JSON envoyé est invalide.',
             ], Response::HTTP_BAD_REQUEST);
         }
-
-        $dto = new ProjectCreateDto();
-        $dto->title = $data['title'] ?? null;
-        $dto->description = $data['description'] ?? null;
 
         $project = $projectService->create(
             $dto,
@@ -47,6 +45,7 @@ final class ProjectController extends AbstractController
         return $this->json([
             'id' => $project->getId(),
             'title' => $project->getTitle(),
+            'description' => $project->getDescription(),
         ], Response::HTTP_CREATED);
     }
 }
