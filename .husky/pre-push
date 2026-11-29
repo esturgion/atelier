@@ -1,7 +1,5 @@
 
 #!/usr/bin/env sh
-echo ">>> HUSKY PRE-PUSH EXECUTED <<<"
-
 ROOT_DIR="$(git rev-parse --show-toplevel)"
 
 # Backend Symfony
