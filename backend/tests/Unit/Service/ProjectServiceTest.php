@@ -5,9 +5,11 @@ namespace App\Tests\Unit\Service;
 use App\Dto\ProjectCreateDto;
 use App\Entity\Project;
 use App\Entity\User;
+use App\Repository\ProjectRepository;
 use App\Service\ProjectService;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\Validator\Exception\ValidationFailedException;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Component\Validator\ConstraintViolation;
@@ -19,6 +21,8 @@ class ProjectServiceTest extends TestCase
     private ValidatorInterface $validator;
     /** @var EntityManagerInterface&\PHPUnit\Framework\MockObject\MockObject */
     private EntityManagerInterface $entityManager;
+    /** @var ProjectRepository&\PHPUnit\Framework\MockObject\MockObject */
+    private ProjectRepository $projectRepository;
     private ProjectService $projectService;
     private User $user;
 
@@ -32,11 +36,16 @@ class ProjectServiceTest extends TestCase
             EntityManagerInterface::class
         );
 
+          $this->projectRepository = $this->createMock(
+        ProjectRepository::class
+    );
+
         $this->user = new User();
 
         $this->projectService = new ProjectService(
             $this->entityManager,
             $this->validator,
+            $this->projectRepository,
         );
     }
 
@@ -57,10 +66,6 @@ class ProjectServiceTest extends TestCase
 
         $violations = new ConstraintViolationList([$violation]);
 
-        $this->validator
-            ->method('validate')
-            ->willReturn($violations);
-
         $this->entityManager
             ->expects(self::never())
             ->method('persist');
@@ -79,26 +84,27 @@ class ProjectServiceTest extends TestCase
         $this->projectService->create($dto, $this->user);
     }
 
-
     public function testCreateProjectWithValidDto(): void
     {
         $dto = new ProjectCreateDto();
         $dto->title = 'Mon projet';
         $dto->description = 'Une description de mon projet';
 
-        $violations = new ConstraintViolationList();
-
         $this->validator
-        ->expects(self::once())
-        ->method('validate')
-        ->willReturn($violations);
+            ->expects(self::once())
+            ->method('validate')
+            ->willReturn(new ConstraintViolationList());
 
+        $this->projectRepository
+            ->expects(self::once())
+            ->method('titleExistsForOwner')
+            ->with('Mon projet', $this->user)
+            ->willReturn(false);
 
         $this->entityManager
             ->expects(self::once())
             ->method('persist')
             ->with(self::isInstanceOf(Project::class));
-
 
         $this->entityManager
             ->expects(self::once())
@@ -107,16 +113,100 @@ class ProjectServiceTest extends TestCase
         $project = $this->projectService->create($dto, $this->user);
 
         self::assertInstanceOf(Project::class, $project);
-
         self::assertSame('Mon projet', $project->getTitle());
-
         self::assertSame(
             'Une description de mon projet',
             $project->getDescription()
         );
-
         self::assertSame($this->user, $project->getOwner());
+    }
 
+    public function testCreateThrowsExceptionWhenTitleAlreadyExists(): void
+    {
+        $dto = new ProjectCreateDto();
+        $dto->title = 'Mon projet';
+        $dto->description = 'Une description';
+
+        $this->validator
+            ->expects(self::once())
+            ->method('validate')
+            ->willReturn(new ConstraintViolationList());
+
+        $this->projectRepository
+            ->expects(self::once())
+            ->method('titleExistsForOwner')
+            ->with('Mon projet', $this->user)
+            ->willReturn(true);
+
+        $this->entityManager
+            ->expects(self::never())
+            ->method('persist');
+
+        $this->entityManager
+            ->expects(self::never())
+            ->method('flush');
+
+        $this->expectException(ConflictHttpException::class);
+
+        $this->projectService->create($dto, $this->user);
+    }
+
+    public function testCreateThrowsExceptionWhenTitleAlreadyExistsWithDifferentCase(): void
+    {
+        $dto = new ProjectCreateDto();
+        $dto->title = 'MON PROJET';
+
+        $this->validator
+            ->expects(self::once())
+            ->method('validate')
+            ->willReturn(new ConstraintViolationList());
+
+        $this->projectRepository
+            ->expects(self::once())
+            ->method('titleExistsForOwner')
+            ->with('MON PROJET', $this->user)
+            ->willReturn(true);
+
+        $this->entityManager
+            ->expects(self::never())
+            ->method('persist');
+
+        $this->entityManager
+            ->expects(self::never())
+            ->method('flush');
+
+        $this->expectException(ConflictHttpException::class);
+
+        $this->projectService->create($dto, $this->user);
+    }
+
+    public function testCreateThrowsExceptionWhenTitleAlreadyExistsWithExtraSpaces(): void
+    {
+        $dto = new ProjectCreateDto();
+        $dto->title = '  Mon projet  ';
+
+        $this->validator
+            ->expects(self::once())
+            ->method('validate')
+            ->willReturn(new ConstraintViolationList());
+
+        $this->projectRepository
+            ->expects(self::once())
+            ->method('titleExistsForOwner')
+            ->with('Mon projet', $this->user)
+            ->willReturn(true);
+
+        $this->entityManager
+            ->expects(self::never())
+            ->method('persist');
+
+        $this->entityManager
+            ->expects(self::never())
+            ->method('flush');
+
+        $this->expectException(ConflictHttpException::class);
+
+        $this->projectService->create($dto, $this->user);
     }
 
 }
