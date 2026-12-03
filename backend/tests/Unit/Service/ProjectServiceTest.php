@@ -3,12 +3,14 @@
 namespace App\Tests\Unit\Service;
 
 use App\Dto\ProjectCreateDto;
+use App\DTO\ProjectEditDto;
 use App\Entity\Project;
 use App\Entity\User;
 use App\Repository\ProjectRepository;
 use App\Service\ProjectService;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\Validator\Exception\ValidationFailedException;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
@@ -207,6 +209,141 @@ class ProjectServiceTest extends TestCase
         $this->expectException(ConflictHttpException::class);
 
         $this->projectService->create($dto, $this->user);
+    }
+
+    public function testEditProjectWithValidDto(): void
+    {
+        $project = new Project();
+        $project->setTitle('Ancien titre');
+        $project->setDescription('Ancienne description');
+        $project->setOwner($this->user);
+
+        $dto = new ProjectEditDto();
+        $dto->title = 'Nouveau titre';
+        $dto->description = 'Nouvelle description';
+
+        $this->validator
+            ->expects(self::once())
+            ->method('validate')
+            ->willReturn(new ConstraintViolationList());
+
+        $this->projectRepository
+            ->expects(self::once())
+            ->method('titleExistsForOwner')
+            ->with('Nouveau titre', $this->user, $project)
+            ->willReturn(false);
+
+        $this->entityManager
+            ->expects(self::once())
+            ->method('flush');
+
+        $this->entityManager
+            ->expects(self::never())
+            ->method('persist');
+
+        $result = $this->projectService->edit($dto, $project, $this->user);
+
+        self::assertSame($project, $result);
+        self::assertSame('Nouveau titre', $result->getTitle());
+        self::assertSame('Nouvelle description', $result->getDescription());
+        self::assertInstanceOf(\DateTimeImmutable::class, $result->getUpdatedAt());
+    }
+
+    public function testEditThrowsExceptionWhenTitleIsEmpty(): void
+    {
+        $project = new Project();
+        $project->setTitle('Mon projet');
+        $project->setOwner($this->user);
+
+        $dto = new ProjectEditDto();
+        $dto->title = '   ';
+
+        $this->validator
+            ->expects(self::once())
+            ->method('validate')
+            ->willReturn(new ConstraintViolationList());
+
+        $this->projectRepository
+            ->expects(self::never())
+            ->method('titleExistsForOwner');
+
+        $this->entityManager
+            ->expects(self::never())
+            ->method('flush');
+
+        $this->expectException(BadRequestHttpException::class);
+
+        $this->projectService->edit($dto, $project, $this->user);
+    }
+
+    public function testEditAllowsExistingTitleOfCurrentProject(): void
+    {
+        $project = new Project();
+        $project->setTitle('Mon projet');
+        $project->setDescription('Ancienne description');
+        $project->setOwner($this->user);
+
+        $dto = new ProjectEditDto();
+        $dto->title = 'Mon projet';
+        $dto->description = 'Nouvelle description';
+
+        $this->validator
+            ->expects(self::once())
+            ->method('validate')
+            ->willReturn(new ConstraintViolationList());
+
+        $this->projectRepository
+            ->expects(self::once())
+            ->method('titleExistsForOwner')
+            ->with('Mon projet', $this->user, $project)
+            ->willReturn(false);
+
+        $this->entityManager
+            ->expects(self::once())
+            ->method('flush');
+
+        $result = $this->projectService->edit($dto, $project, $this->user);
+
+        self::assertSame('Mon projet', $result->getTitle());
+        self::assertSame('Nouvelle description', $result->getDescription());
+    }
+
+    public function testEditThrowsExceptionWhenDtoIsInvalid(): void
+    {
+        $project = new Project();
+        $project->setTitle('Mon projet');
+        $project->setOwner($this->user);
+
+        $dto = new ProjectEditDto();
+        $dto->title = str_repeat('a', 256);
+
+        $violation = new ConstraintViolation(
+            'Le titre ne peut pas dépasser 255 caractères.',
+            null,
+            [],
+            $dto,
+            'title',
+            $dto->title
+        );
+
+        $violations = new ConstraintViolationList([$violation]);
+
+        $this->validator
+            ->expects(self::once())
+            ->method('validate')
+            ->willReturn($violations);
+
+        $this->projectRepository
+            ->expects(self::never())
+            ->method('titleExistsForOwner');
+
+        $this->entityManager
+            ->expects(self::never())
+            ->method('flush');
+
+        $this->expectException(ValidationFailedException::class);
+
+        $this->projectService->edit($dto, $project, $this->user);
     }
 
 }

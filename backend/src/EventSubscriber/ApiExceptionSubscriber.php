@@ -3,6 +3,7 @@
 namespace App\EventSubscriber;
 
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\Finder\Exception\AccessDeniedException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -54,5 +55,14 @@ class ApiExceptionSubscriber implements EventSubscriberInterface
         $event->setResponse(new JsonResponse([
             'message' => 'Une erreur interne est survenue.',
         ], 500));
+
+        // 4. Erreurs d'autorisation
+        if ($exception instanceof AccessDeniedException) {
+            $event->setResponse(new JsonResponse([
+                'message' => 'Vous n\'êtes pas autorisé à effectuer cette action.',
+            ], 403));
+
+            return;
+        }
     }
 }

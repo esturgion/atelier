@@ -20,14 +20,20 @@ class ProjectRepository extends ServiceEntityRepository
     public function titleExistsForOwner(
         string $title,
         User $owner,
+        ?Project $excludeProject = null,
     ): bool {
-        return $this->createQueryBuilder('p')
+        $qb = $this->createQueryBuilder('p')
             ->select('COUNT(p.id)')
             ->where('LOWER(p.title) = LOWER(:title)')
             ->andWhere('p.owner = :owner')
             ->setParameter('title', $title)
-            ->setParameter('owner', $owner)
-            ->getQuery()
-            ->getSingleScalarResult() > 0;
+            ->setParameter('owner', $owner);
+
+        if (null !== $excludeProject) {
+            $qb->andWhere('p != :project')
+                ->setParameter('project', $excludeProject);
+        }
+
+        return (int) $qb->getQuery()->getSingleScalarResult() > 0;
     }
 }
