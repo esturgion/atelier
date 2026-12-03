@@ -1,0 +1,29 @@
+
+#!/usr/bin/env sh
+ROOT_DIR="$(git rev-parse --show-toplevel)"
+
+# Backend Symfony
+cd "$ROOT_DIR/backend" || exit 1
+
+echo "=== Backend : vérification du code ==="
+composer cs:check || exit 1
+
+echo "=== Backend : tests unitaires ==="
+composer test:unit || exit 1
+
+# echo "=== Backend : tests d'intégration ==="
+# composer test:integration || exit 1
+
+# Frontend React
+cd "$ROOT_DIR/frontend" || exit 1
+
+echo "=== Frontend : lint ==="
+npm run lint || exit 1
+
+echo "=== Frontend : format ==="
+npm run format:check || exit 1
+
+echo "=== Frontend : build ==="
+npm run build || exit 1
+
+echo "=== Toutes les vérifications sont passées ! ==="
