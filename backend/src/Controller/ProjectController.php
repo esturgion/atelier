@@ -112,4 +112,24 @@ final class ProjectController extends AbstractController
             'message' => 'Le projet a été archivé',
         ], Response::HTTP_OK);
     }
+
+    #[Route('/activate/{project}', name: '_activate', methods: ['PATCH'])]
+    public function activate(
+        Project $project,
+        ProjectService $projectService,
+    ): JsonResponse {
+        // $this->denyAccessUnlessGranted(
+        //     ProjectVoter::ARCHIVE,
+        //     $project
+        // );
+
+        $project = $projectService->activateProject($project);
+
+        return $this->json([
+            'id' => $project->getId(),
+            'title' => $project->getTitle(),
+            'description' => $project->getDescription(),
+            'message' => 'Le projet ré-activé',
+        ], Response::HTTP_OK);
+    }
 }

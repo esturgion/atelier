@@ -380,4 +380,35 @@ class ProjectServiceTest extends TestCase
         $this->projectService->archiveProject($project);
     }
 
+    public function testActivateProjectSuccessfully(): void
+    {
+        $project = new Project();
+        $project->setIsActive(false);
+
+        $this->entityManager
+            ->expects(self::once())
+            ->method('flush');
+
+        $result = $this->projectService->activateProject($project);
+
+        self::assertInstanceOf(Project::class, $result);
+        self::assertTrue($result->isActive());
+        self::assertNull($result->getDeactivatedAt());
+    }
+
+    public function testActivateProjectThrowsExceptionWhenAlreadyActivated(): void
+    {
+        $project = new Project();
+        $project->setIsActive(true);
+
+        $this->entityManager
+            ->expects(self::never())
+            ->method('flush');
+
+        $this->expectException(ConflictHttpException::class);
+        $this->expectExceptionMessage('Le projet est déjà actif.');
+
+        $this->projectService->activateProject($project);
+    }
+
 }
