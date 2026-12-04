@@ -33,7 +33,7 @@ final class ProjectController extends AbstractController
             throw new ConflictHttpException('Le compte utilisateur est désactivé.');
         }
 
-        $projects = $projectService->getActiveProjects($owner);
+        $projects = $projectService->getProjects($owner, true);
 
         return $this->json(
             [
@@ -43,6 +43,32 @@ final class ProjectController extends AbstractController
             Response::HTTP_OK,
             [],
             ['groups' => ['project:read']]
+        );
+    }
+
+    #[Route('/archives', name: '_get_inactives', methods: ['GET'])]
+    public function getInactiveProjectsForOwner(
+        ProjectService $projectService,
+        // le temps du développement
+        DevelopmentUserProvider $userProvider,
+    ): JsonResponse {
+        // $owner = $this->getUser()
+        $owner = $userProvider->getUser();
+
+        if (!$owner->isUserIsActive()) {
+            throw new ConflictHttpException('Le compte utilisateur est désactivé.');
+        }
+
+        $projects = $projectService->getProjects($owner, false);
+
+        return $this->json(
+            [
+                'projects' => $projects,
+                'message' => 'Les projets ont été récupérés',
+            ],
+            Response::HTTP_OK,
+            [],
+            ['groups' => ['project:read', 'project:archive']]
         );
     }
 
