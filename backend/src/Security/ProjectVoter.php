@@ -11,13 +11,16 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 class ProjectVoter extends Voter
 {
     public const EDIT = 'PROJECT_EDIT';
+    public const ARCHIVE = 'PROJECT_ARCHIVE';
 
     protected function supports(
         string $attribute,
         mixed $subject,
     ): bool {
-        return self::EDIT === $attribute
-            && $subject instanceof Project;
+        return in_array($attribute, [
+            self::EDIT,
+            self::ARCHIVE,
+        ], true) && $subject instanceof Project;
     }
 
     protected function voteOnAttribute(
@@ -43,10 +46,10 @@ class ProjectVoter extends Voter
             return false;
         }
 
-        if ($project->isActive()) {
-            return false;
-        }
-
-        return true;
+        return match ($attribute) {
+            self::EDIT => $project->isActive(),
+            self::ARCHIVE => true,
+            default => false,
+        };
     }
 }

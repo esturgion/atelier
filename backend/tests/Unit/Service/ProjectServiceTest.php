@@ -346,4 +346,69 @@ class ProjectServiceTest extends TestCase
         $this->projectService->edit($dto, $project, $this->user);
     }
 
+    public function testArchiveProjectSuccessfully(): void
+    {
+        $project = new Project();
+        $project->setIsActive(true);
+
+        $this->entityManager
+            ->expects(self::once())
+            ->method('flush');
+
+        $result = $this->projectService->archiveProject($project);
+
+        self::assertInstanceOf(Project::class, $result);
+        self::assertFalse($result->isActive());
+        self::assertInstanceOf(
+            \DateTimeImmutable::class,
+            $result->getDeactivatedAt()
+        );
+    }
+
+    public function testArchiveProjectThrowsExceptionWhenAlreadyArchived(): void
+    {
+        $project = new Project();
+        $project->setIsActive(false);
+
+        $this->entityManager
+            ->expects(self::never())
+            ->method('flush');
+
+        $this->expectException(ConflictHttpException::class);
+        $this->expectExceptionMessage('Le projet est déjà archivé.');
+
+        $this->projectService->archiveProject($project);
+    }
+
+    public function testActivateProjectSuccessfully(): void
+    {
+        $project = new Project();
+        $project->setIsActive(false);
+
+        $this->entityManager
+            ->expects(self::once())
+            ->method('flush');
+
+        $result = $this->projectService->activateProject($project);
+
+        self::assertInstanceOf(Project::class, $result);
+        self::assertTrue($result->isActive());
+        self::assertNull($result->getDeactivatedAt());
+    }
+
+    public function testActivateProjectThrowsExceptionWhenAlreadyActivated(): void
+    {
+        $project = new Project();
+        $project->setIsActive(true);
+
+        $this->entityManager
+            ->expects(self::never())
+            ->method('flush');
+
+        $this->expectException(ConflictHttpException::class);
+        $this->expectExceptionMessage('Le projet est déjà actif.');
+
+        $this->projectService->activateProject($project);
+    }
+
 }

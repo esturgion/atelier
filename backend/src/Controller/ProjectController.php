@@ -49,6 +49,7 @@ final class ProjectController extends AbstractController
             'id' => $project->getId(),
             'title' => $project->getTitle(),
             'description' => $project->getDescription(),
+            'message' => 'Le projet créé avec succès',
         ], Response::HTTP_CREATED);
     }
 
@@ -88,6 +89,47 @@ final class ProjectController extends AbstractController
             'id' => $project->getId(),
             'title' => $project->getTitle(),
             'description' => $project->getDescription(),
+            'message' => 'Le projet modifié avec succès',
+        ], Response::HTTP_OK);
+    }
+
+    #[Route('/archive/{project}', name: '_archive', methods: ['PATCH'])]
+    public function archive(
+        Project $project,
+        ProjectService $projectService,
+    ): JsonResponse {
+        // $this->denyAccessUnlessGranted(
+        //     ProjectVoter::ARCHIVE,
+        //     $project
+        // );
+
+        $project = $projectService->archiveProject($project);
+
+        return $this->json([
+            'id' => $project->getId(),
+            'title' => $project->getTitle(),
+            'description' => $project->getDescription(),
+            'message' => 'Le projet a été archivé',
+        ], Response::HTTP_OK);
+    }
+
+    #[Route('/activate/{project}', name: '_activate', methods: ['PATCH'])]
+    public function activate(
+        Project $project,
+        ProjectService $projectService,
+    ): JsonResponse {
+        // $this->denyAccessUnlessGranted(
+        //     ProjectVoter::ARCHIVE,
+        //     $project
+        // );
+
+        $project = $projectService->activateProject($project);
+
+        return $this->json([
+            'id' => $project->getId(),
+            'title' => $project->getTitle(),
+            'description' => $project->getDescription(),
+            'message' => 'Le projet ré-activé',
         ], Response::HTTP_OK);
     }
 }

@@ -73,6 +73,34 @@ class ProjectService
         return $project;
     }
 
+    public function archiveProject(Project $project): Project
+    {
+        if (!$project->isActive()) {
+            throw new ConflictHttpException('Le projet est déjà archivé.');
+        }
+
+        $project->setIsActive(false);
+        $project->setDeactivatedAt(new \DateTimeImmutable());
+
+        $this->em->flush();
+
+        return $project;
+    }
+
+    public function activateProject(Project $project): Project
+    {
+        if ($project->isActive()) {
+            throw new ConflictHttpException('Le projet est déjà actif.');
+        }
+
+        $project->setIsActive(true);
+        $project->setDeactivatedAt(null);
+
+        $this->em->flush();
+
+        return $project;
+    }
+
     private function validateDto(object $dto): void
     {
         $errors = $this->validator->validate($dto);
