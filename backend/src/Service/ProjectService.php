@@ -22,6 +22,13 @@ class ProjectService
     ) {
     }
 
+    public function getActiveProjects(User $owner): array
+    {
+        $projects = $this->projectRepository->getProjectActiveOrInactiveForOwner($owner, true);
+
+        return $projects;
+    }
+
     public function create(
         ProjectCreateDto $dto,
         User $owner,

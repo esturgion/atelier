@@ -36,4 +36,18 @@ class ProjectRepository extends ServiceEntityRepository
 
         return (int) $qb->getQuery()->getSingleScalarResult() > 0;
     }
+
+    public function getProjectActiveOrInactiveForOwner(
+        User $owner,
+        bool $isActive,
+    ): array {
+        return $this->createQueryBuilder('p')
+        ->where('p.owner = :owner')
+        ->andWhere('p.isActive = :isActive')
+        ->setParameter('owner', $owner)
+        ->setParameter('isActive', $isActive)
+        ->orderBy('p.createdAt', 'ASC')
+        ->getQuery()
+        ->getResult();
+    }
 }
