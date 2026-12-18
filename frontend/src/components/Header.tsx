@@ -1,6 +1,6 @@
 import { Navbar, Container, Nav } from 'react-bootstrap';
 import logo from '../assets/logo.png';
-import styles from './Header.module.css';
+import styles from './Header.module.scss';
 import { NavLink } from 'react-router';
 
 function Header() {

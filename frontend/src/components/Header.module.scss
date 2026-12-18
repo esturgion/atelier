@@ -1,7 +1,9 @@
+@use '../style/breakpoint' as *;
+
 .app_header {
   background-color: var(--color-primary);
   color: var(--color-white);
-  min-height: 110px;
+  min-height: 100px;
   padding: 1rem 2rem;
 }
 
@@ -35,4 +37,10 @@
   height: 100px;
   width: auto;
   object-fit: contain;
+}
+
+@media screen and (max-width: $breakpoint-m) {
+  .header_logo {
+    height: 80px;
+  }
 }

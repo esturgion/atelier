@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router';
-import styles from './DashboardSidebar.module.css';
+import styles from './DashboardSidebar.module.scss';
 
 function DashboardSidebar() {
   return (
