@@ -45,6 +45,13 @@ class ProjectService
         return $project;
     }
 
+    public function getProjects(User $owner, bool $isActive): array
+    {
+        $projects = $this->projectRepository->getProjectActiveOrInactiveForOwner($owner, $isActive);
+
+        return $projects;
+    }
+
     public function edit(
         ProjectEditDto $dto,
         Project $project,

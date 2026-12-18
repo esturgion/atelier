@@ -7,6 +7,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: ProjectRepository::class)]
 class Project
@@ -14,23 +15,29 @@ class Project
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['project:read'])]
     private ?int $id = null;
 
     #[ORM\Column(name: 'project_title', length: 255)]
+    #[Groups(['project:read'])]
     private ?string $title = null;
 
     #[ORM\Column(name: 'project_description', type: Types::TEXT, nullable: true)]
+    #[Groups(['project:read'])]
     private ?string $description = null;
 
     #[ORM\Column(name: 'project_created_at')]
+    #[Groups(['project:read'])]
     private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\Column(name: 'project_updated_at', nullable: true)]
+    #[Groups(['project:read'])]
     private ?\DateTimeImmutable $updatedAt = null;
 
     #[ORM\Column(name: 'project_is_active', options: ['default' => true])]
     private bool $isActive = true;
 
+    #[Groups(['project:archive'])]
     #[ORM\Column(name: 'project_deactivated_at', nullable: true)]
     private ?\DateTimeImmutable $deactivatedAt = null;
 
