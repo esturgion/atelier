@@ -1,0 +1,73 @@
+@use '../style/breakpoint' as *;
+
+.app_header {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  min-height: 100px;
+}
+
+.header_title {
+  color: var(--color-white) !important;
+  font-size: 1.7rem;
+  margin: auto;
+}
+
+.header_actions {
+  display: flex;
+  gap: 1.5rem;
+  color: var(--color-white);
+}
+
+.profile_link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.header_actions i {
+  font-size: 2.5rem;
+  color: var(--color-white);
+}
+
+.header_logout_button {
+  font-size: 2rem;
+  color: var(--color-white);
+}
+
+.header_logo {
+  height: 80px;
+  width: auto;
+  object-fit: contain;
+}
+
+@media screen and (max-width: $breakpoint-m) {
+  .header_actions {
+    display: flex;
+    gap: 1rem;
+    color: var(--color-white);
+  }
+}
+
+@media screen and (max-width: $breakpoint-s) {
+  .header_actions {
+    gap: 0.8rem;
+  }
+
+  .header_title {
+    font-size: 1.5rem;
+  }
+
+  .header_logo {
+    height: 60px;
+    width: auto;
+    object-fit: contain;
+  }
+
+  .header_actions i {
+    font-size: 2.3rem;
+  }
+
+  .header_logout_button {
+    font-size: 2rem;
+  }
+}
