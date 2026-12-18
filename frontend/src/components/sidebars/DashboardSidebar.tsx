@@ -8,8 +8,8 @@ function DashboardSidebar() {
         <NavLink to="/" end>
           Projets
         </NavLink>
-
-        <NavLink to="/archive">Archive</NavLink>
+        <NavLink to="/collection">Collections</NavLink>
+        <NavLink to="/archive">Archives</NavLink>
       </nav>
     </aside>
   );

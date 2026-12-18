@@ -5,6 +5,7 @@ import MainLayout from './components/layout/MainLayout';
 import DashboardPage from './pages/DashboardPage';
 import ArchivePage from './pages/ArchivePage';
 import ProjectPage from './pages/ProjectPage';
+import CollectionPage from './pages/CollectionPage';
 import DashboardLayout from './components/layout/DashboardLayout';
 
 function App() {
@@ -14,6 +15,7 @@ function App() {
         <Route element={<MainLayout />}>
           <Route element={<DashboardLayout />}>
             <Route path="/" element={<DashboardPage />} />
+            <Route path="/collection" element={<CollectionPage />} />
             <Route path="/archive" element={<ArchivePage />} />
           </Route>
 
