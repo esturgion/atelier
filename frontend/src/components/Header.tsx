@@ -1,0 +1,30 @@
+import { Navbar, Container, Nav } from 'react-bootstrap';
+import logo from '../assets/logo.png';
+import styles from './Header.module.css';
+import { NavLink } from 'react-router';
+
+function Header() {
+  return (
+    <Navbar className={styles.app_header}>
+      <Container fluid>
+        <Navbar.Brand href="/">
+          <img src={logo} alt="Atelier des Auteurs" className={styles.header_logo} />
+        </Navbar.Brand>
+
+        <Navbar.Text className={styles.header_title}>Tableau de bord</Navbar.Text>
+
+        <div className={styles.header_actions}>
+          <Nav.Link as={NavLink} to="/profile" className={styles.profile_link}>
+            <i className="bi bi-person-circle" />
+          </Nav.Link>
+
+          <button type="button" aria-label="Déconnexion" className="btn btn-icon theme-secondary">
+            <i className="bi bi-box-arrow-right" />
+          </button>
+        </div>
+      </Container>
+    </Navbar>
+  );
+}
+
+export default Header;

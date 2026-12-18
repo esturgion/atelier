@@ -1,0 +1,10 @@
+.app_footer {
+  background-color: var(--color-footer);
+  padding: 1rem;
+  text-align: center;
+}
+
+.app_footer p {
+  margin: 0;
+  font-size: 0.85rem;
+}

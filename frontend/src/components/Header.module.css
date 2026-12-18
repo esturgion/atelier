@@ -1,0 +1,38 @@
+.app_header {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  min-height: 110px;
+  padding: 1rem 2rem;
+}
+
+.header_title {
+  color: var(--color-white) !important;
+  font-size: 1.7rem;
+  margin: auto;
+}
+
+.header_actions {
+  display: flex;
+  gap: 1.5rem;
+  color: var(--color-white);
+}
+
+.profile_link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.header_actions i {
+  font-size: 1.8rem;
+}
+
+.header_actions button i {
+  color: var(--color-white);
+}
+
+.header_logo {
+  height: 100px;
+  width: auto;
+  object-fit: contain;
+}

@@ -1,0 +1,18 @@
+import { NavLink } from 'react-router';
+import styles from './DashboardSidebar.module.css';
+
+function DashboardSidebar() {
+  return (
+    <aside className={styles.app_sidebar}>
+      <nav className={styles.sidebar_nav}>
+        <NavLink to="/" end>
+          Projets
+        </NavLink>
+
+        <NavLink to="/archive">Archive</NavLink>
+      </nav>
+    </aside>
+  );
+}
+
+export default DashboardSidebar;

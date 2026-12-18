@@ -1,0 +1,28 @@
+.app_sidebar {
+  background-color: var(--color-secondary);
+  width: 20%;
+  padding: 1rem 0.5rem;
+}
+
+.sidebar_nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sidebar_nav a {
+  text-decoration: none;
+  color: var(--color-primary);
+  padding: 1.25rem;
+  border-radius: 0.5rem;
+  text-align: center;
+}
+
+.sidebar_nav a:not(:global(.active)) {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+}
+
+.sidebar_nav a:global(.active) {
+  background-color: var(--color-tertiary);
+}

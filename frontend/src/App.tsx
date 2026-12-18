@@ -1,15 +1,26 @@
-import Button from 'react-bootstrap/Button';
-import Container from 'react-bootstrap/Container';
+import { BrowserRouter, Routes, Route } from 'react-router';
+
+import MainLayout from './components/layout/MainLayout';
+
+import DashboardPage from './pages/DashboardPage';
+import ArchivePage from './pages/ArchivePage';
+import ProjectPage from './pages/ProjectPage';
+import DashboardLayout from './components/layout/DashboardLayout';
 
 function App() {
   return (
-    <Container className="mt-5">
-      <h1>Mon projet de soutenance</h1>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<MainLayout />}>
+          <Route element={<DashboardLayout />}>
+            <Route path="/" element={<DashboardPage />} />
+            <Route path="/archive" element={<ArchivePage />} />
+          </Route>
 
-      <p>React + TypeScript + React-Bootstrap</p>
-
-      <Button variant="primary">Mon premier bouton Bootstrap</Button>
-    </Container>
+          <Route path="/projects/:projectId" element={<ProjectPage />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   );
 }
 
