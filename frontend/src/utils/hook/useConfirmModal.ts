@@ -15,6 +15,9 @@ export function useConfirmModal<T>() {
 
   function closeModal() {
     setShow(false);
+  }
+
+  function resetModal() {
     setSelectedItem(null);
     setAction(null);
   }
@@ -25,5 +28,6 @@ export function useConfirmModal<T>() {
     action,
     openModal,
     closeModal,
+    resetModal,
   };
 }

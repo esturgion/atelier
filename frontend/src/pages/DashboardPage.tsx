@@ -3,7 +3,7 @@ import { getProjects } from '../services/projectService';
 import type { Project } from '../utils/type/Project';
 import ProjectCard from '../components/project/ProjectCard';
 import { useConfirmModal } from '../utils/hook/useConfirmModal';
-import ConfirmModal from '../components/generic/ConfirmModal';
+import ConfirmModal from '../components/generic/ConfirmModal/ConfirmModal';
 import { archiveProject } from '../services/projectService';
 import { useToast } from '../utils/hook/useToast';
 import AppToast from '../components/generic/AppToast';
@@ -18,6 +18,7 @@ function DashboardPage() {
     action,
     openModal,
     closeModal,
+    resetModal,
   } = useConfirmModal<Project>();
   const { toast, showToast, hideToast } = useToast();
 
@@ -106,6 +107,7 @@ function DashboardPage() {
         confirmVariant={action === 'archive' ? 'success' : 'danger'}
         onConfirm={handleConfirm}
         onCancel={closeModal}
+        onExited={resetModal}
       />
 
       <AppToast show={toast.show} message={toast.message} type={toast.type} onClose={hideToast} />

@@ -1,4 +1,5 @@
 import { Modal, Button } from 'react-bootstrap';
+import styles from './ConfirmModal.module.scss';
 
 interface ConfirmModalProps {
   show: boolean;
@@ -8,6 +9,7 @@ interface ConfirmModalProps {
   confirmVariant?: string;
   onConfirm: () => void;
   onCancel: () => void;
+  onExited: () => void;
 }
 
 function ConfirmModal({
@@ -15,13 +17,20 @@ function ConfirmModal({
   title,
   message,
   confirmLabel = 'Confirmer',
-  confirmVariant = 'primary',
+  confirmVariant = 'success',
   onConfirm,
   onCancel,
+  onExited,
 }: ConfirmModalProps) {
+  const headerStyles = {
+    success: styles.successHeader,
+    danger: styles.dangerHeader,
+  };
+
+  const headerClass = headerStyles[confirmVariant as 'success' | 'danger'] ?? '';
   return (
-    <Modal show={show} onHide={onCancel} centered>
-      <Modal.Header closeButton>
+    <Modal show={show} onHide={onCancel} onExited={onExited} centered>
+      <Modal.Header className={headerClass}>
         <Modal.Title>{title}</Modal.Title>
       </Modal.Header>
 
