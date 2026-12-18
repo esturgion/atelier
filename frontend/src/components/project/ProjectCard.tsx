@@ -3,9 +3,11 @@ import styles from './ProjectCard.module.scss';
 
 interface ProjectCardProps {
   project: Project;
+  onArchive: (project: Project) => void;
+  onDelete: (project: Project) => void;
 }
 
-function ProjectCard({ project }: ProjectCardProps) {
+function ProjectCard({ project, onArchive, onDelete }: ProjectCardProps) {
   return (
     <div className={`card h-100 ${styles.projectCard}`}>
       {/* Header */}
@@ -28,7 +30,7 @@ function ProjectCard({ project }: ProjectCardProps) {
           type="button"
           className="btn archive-btn"
           title="Archiver le projet"
-          // disabled
+          onClick={() => onArchive(project)}
         >
           <i className="bi bi-archive-fill"></i>
         </button>
@@ -37,7 +39,7 @@ function ProjectCard({ project }: ProjectCardProps) {
           type="button"
           className="btn delete-btn"
           title="Supprimer le projet"
-          // disabled
+          onClick={() => onDelete(project)}
         >
           <i className="bi bi-trash3-fill"></i>
         </button>

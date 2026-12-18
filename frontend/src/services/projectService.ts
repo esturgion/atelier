@@ -11,3 +11,9 @@ export async function getProjects(): Promise<Project[]> {
 
   return data.projects;
 }
+
+export async function archiveProject(projectId: number): Promise<void> {
+  await apiFetch<void>(`/project/archive/${projectId}`, {
+    method: 'PATCH',
+  });
+}
