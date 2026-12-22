@@ -7,6 +7,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: LibraryRepository::class)]
 class Library
@@ -14,18 +15,23 @@ class Library
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['library:read'])]
     private ?int $id = null;
 
     #[ORM\Column(name: 'library_name', length: 250)]
+    #[Groups(['library:read'])]
     private ?string $name = null;
 
     #[ORM\Column(name: 'library_description', type: Types::TEXT, nullable: true)]
+    #[Groups(['library:read'])]
     private ?string $description = null;
 
     #[ORM\Column(name: 'library_created_at')]
+    #[Groups(['library:read'])]
     private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\Column(name: 'library_updated_at', nullable: true)]
+    #[Groups(['library:read'])]
     private ?\DateTimeImmutable $updatedAt = null;
 
     #[ORM\ManyToOne(inversedBy: 'libraries')]

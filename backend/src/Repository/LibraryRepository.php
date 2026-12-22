@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Library;
+use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -16,28 +17,17 @@ class LibraryRepository extends ServiceEntityRepository
         parent::__construct($registry, Library::class);
     }
 
-    //    /**
-    //     * @return Library[] Returns an array of Library objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('l')
-    //            ->andWhere('l.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('l.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
+    public function nameExistsForOwner(
+        string $name,
+        User $owner,
+    ): bool {
+        $qb = $this->createQueryBuilder('l')
+            ->select('COUNT(l.id)')
+            ->where('LOWER(l.name) = LOWER(:name)')
+            ->andWhere('l.owner = :owner')
+            ->setParameter('name', $name)
+            ->setParameter('owner', $owner);
 
-    //    public function findOneBySomeField($value): ?Library
-    //    {
-    //        return $this->createQueryBuilder('l')
-    //            ->andWhere('l.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
+        return (int) $qb->getQuery()->getSingleScalarResult() > 0;
+    }
 }
