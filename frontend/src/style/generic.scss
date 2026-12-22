@@ -1,0 +1,43 @@
+/* Configuration générale */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+}
+
+/* Structure principale */
+
+.app-layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+/* Contenu */
+
+.app-content {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Contenu des pages */
+
+.main-content {
+  flex: 1;
+  background-color: var(--color-tertiary);
+  padding: 2rem;
+}
+
+/* Buttons */
+
+.archive-btn {
+  color: var(--color-btn-action);
+}
+
+.delete-btn {
+  color: var(--color-btn-danger);
+}

@@ -159,11 +159,8 @@ final class ProjectController extends AbstractController
         $project = $projectService->archiveProject($project);
 
         return $this->json([
-            'project' => $project,
             'message' => 'Le projet a été archivé',
-        ], Response::HTTP_CREATED, [], [
-            'groups' => ['project:read', 'project:archive'],
-        ]);
+        ], Response::HTTP_CREATED);
     }
 
     #[Route('/activate/{project}', name: '_activate', methods: ['PATCH'])]

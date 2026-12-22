@@ -1,49 +1,17 @@
+@import './style/custom-bootstrap';
+
 :root {
   /* Couleurs principales */
-  --color-primary: #6b3e34;
-  --color-secondary: #c0ae9e;
+  --color-primary: #{$primary};
+  --color-secondary: #{$secondary};
   --color-tertiary: #f7f1e7;
 
   /* Couleurs boutons */
-  --color-btn-danger: #cc493b;
-  --color-btn-action: #5b7064;
+  --color-btn-danger: #{$danger};
+  --color-btn-action: #{$success};
 
   /* Couleurs complémentaires */
   --color-footer: #e9ddcb;
-  --color-bordure: #8a6a43;
+  --color-border: #8a6a43;
   --color-white: #ffffff;
-}
-
-/* Configuration générale */
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-}
-
-/* Structure principale */
-
-.app-layout {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-/* Contenu */
-
-.app-content {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-}
-
-/* Contenu des pages */
-
-.main-content {
-  flex: 1;
-  background-color: var(--color-tertiary);
-  padding: 2rem;
 }

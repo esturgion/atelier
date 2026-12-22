@@ -1,0 +1,24 @@
+.projectCard {
+  width: 100%;
+  min-height: 220px;
+  border-color: var(--color-border);
+  border-width: 1.5 px;
+  box-shadow: 2px 2px 5px var(--color-primary);
+
+  .cardTitle {
+    font-weight: 600;
+  }
+
+  .projectDescription {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    line-clamp: 5;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+
+  .cardFooter {
+    margin-top: auto;
+  }
+}
