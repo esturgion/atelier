@@ -2,11 +2,13 @@
 
 namespace App\Service;
 
-use App\DTO\LibraryCreateDto;
+use App\DTO\LibraryDto\LibraryCreateDto;
+use App\DTO\LibraryDto\LibraryEditDto;
 use App\Entity\Library;
 use App\Entity\User;
 use App\Repository\LibraryRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\Validator\Exception\ValidationFailedException;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
@@ -45,6 +47,34 @@ class LibraryService
         return $library;
     }
 
+    public function edit(
+        LibraryEditDto $dto,
+        Library $library,
+        User $owner,
+    ): Library {
+        $this->validateDto($dto);
+
+        if (null !== $dto->name) {
+            $name = $this->validateAndGetName(
+                $dto->name,
+                $owner,
+                $library
+            );
+
+            $library->setName($name);
+        }
+
+        if (null !== $dto->description) {
+            $library->setDescription($dto->description);
+        }
+
+        $library->setUpdatedAt(new \DateTimeImmutable());
+
+        $this->em->flush();
+
+        return $library;
+    }
+
     private function validateDto(object $dto): void
     {
         $errors = $this->validator->validate($dto);
@@ -52,5 +82,27 @@ class LibraryService
         if (count($errors) > 0) {
             throw new ValidationFailedException($dto, $errors);
         }
+    }
+
+    private function validateAndGetName(
+        string $title,
+        User $owner,
+        ?Library $excludeLibrary = null,
+    ): string {
+        $title = trim($title);
+
+        if ('' === $title) {
+            throw new BadRequestHttpException('Le nom ne peut pas être vide.');
+        }
+
+        if ($this->libraryRepository->nameExistsForOwner(
+            $title,
+            $owner,
+            $excludeLibrary
+        )) {
+            throw new ConflictHttpException('Vous possédez déjà une collection avec ce nom.');
+        }
+
+        return $title;
     }
 }

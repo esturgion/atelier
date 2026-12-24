@@ -2,8 +2,8 @@
 
 namespace App\Tests\Unit\Service;
 
-use App\Dto\ProjectCreateDto;
-use App\DTO\ProjectEditDto;
+use App\DTO\ProjectDto\ProjectCreateDto;
+use App\DTO\ProjectDto\ProjectEditDto;
 use App\Entity\Project;
 use App\Entity\User;
 use App\Repository\ProjectRepository;

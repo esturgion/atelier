@@ -2,7 +2,7 @@
 
 namespace App\Tests\Unit\DTO;
 
-use App\DTO\LibraryCreateDto;
+use App\DTO\LibraryDto\LibraryCreateDto;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 

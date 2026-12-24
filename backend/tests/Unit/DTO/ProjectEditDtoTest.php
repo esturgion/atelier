@@ -2,7 +2,7 @@
 
 namespace App\Tests\Unit\DTO;
 
-use App\DTO\ProjectEditDto;
+use App\DTO\ProjectDto\ProjectEditDto;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
