@@ -2,7 +2,8 @@
 
 namespace App\Controller;
 
-use App\DTO\LibraryCreateDto;
+use App\DTO\LibraryDto\LibraryCreateDto;
+use App\DTO\LibraryDto\LibraryEditDto;
 use App\Entity\Library;
 use App\Security\LibraryVoter;
 use App\Service\DevelopmentUserProvider;
@@ -51,6 +52,46 @@ final class LibraryController extends AbstractController
         return $this->json([
             'library' => $library,
             'message' => 'La collection a été créée avec succès',
+        ], Response::HTTP_CREATED, [], [
+            'groups' => ['library:read'],
+        ]);
+    }
+
+    #[Route('/edit/{library}', name: '_edit', methods: ['PATCH'])]
+    public function edit(
+        Library $library,
+        Request $request,
+        LibraryService $libraryService,
+        SerializerInterface $serializer,
+        // le temps du développement
+        DevelopmentUserProvider $userProvider,
+    ): JsonResponse {
+        //  $this->denyAccessUnlessGranted(
+        //     LibraryVoter::EDIT,
+        //     new Library()
+        // );
+        try {
+            $dto = $serializer->deserialize(
+                $request->getContent(),
+                LibraryEditDto::class,
+                'json'
+            );
+        } catch (NotEncodableValueException $e) {
+            return $this->json([
+                'message' => 'Le JSON envoyé est invalide.',
+            ], Response::HTTP_BAD_REQUEST);
+        }
+
+        $library = $libraryService->edit(
+            $dto,
+            $library,
+            // $this->getUser()
+            $userProvider->getUser()
+        );
+
+        return $this->json([
+            'library' => $library,
+            'message' => 'La collection est modifiée avec succès',
         ], Response::HTTP_CREATED, [], [
             'groups' => ['library:read'],
         ]);

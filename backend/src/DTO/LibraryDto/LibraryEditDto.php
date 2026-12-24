@@ -1,10 +1,10 @@
 <?php
 
-namespace App\DTO;
+namespace App\DTO\LibraryDto;
 
 use Symfony\Component\Validator\Constraints as Assert;
 
-class LibraryCreateDto
+class LibraryEditDto
 {
     #[Assert\NotBlank(message: 'Le nom est obligatoire.')]
     #[Assert\Length(

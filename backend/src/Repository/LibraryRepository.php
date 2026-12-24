@@ -20,6 +20,7 @@ class LibraryRepository extends ServiceEntityRepository
     public function nameExistsForOwner(
         string $name,
         User $owner,
+        ?Library $excludeLibrary = null,
     ): bool {
         $qb = $this->createQueryBuilder('l')
             ->select('COUNT(l.id)')
@@ -27,6 +28,11 @@ class LibraryRepository extends ServiceEntityRepository
             ->andWhere('l.owner = :owner')
             ->setParameter('name', $name)
             ->setParameter('owner', $owner);
+
+        if (null !== $excludeLibrary) {
+            $qb->andWhere('l != :library')
+                ->setParameter('library', $excludeLibrary);
+        }
 
         return (int) $qb->getQuery()->getSingleScalarResult() > 0;
     }

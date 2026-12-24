@@ -2,13 +2,15 @@
 
 namespace App\Tests\Unit\Service;
 
-use App\DTO\LibraryCreateDto;
+use App\DTO\LibraryDto\LibraryCreateDto;
+use App\DTO\LibraryDto\LibraryEditDto;
 use App\Entity\Library;
 use App\Entity\User;
 use App\Repository\LibraryRepository;
 use App\Service\LibraryService;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\Validator\Exception\ValidationFailedException;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
@@ -207,6 +209,141 @@ class LibraryServiceTest extends TestCase
         $this->expectException(ConflictHttpException::class);
 
         $this->libraryService->create($dto, $this->user);
+    }
+
+        public function testEditLibraryWithValidDto(): void
+    {
+        $library = new Library();
+        $library->setName('Ancien nom');
+        $library->setDescription('Ancienne description');
+        $library->setOwner($this->user);
+
+        $dto = new LibraryEditDto();
+        $dto->name = 'Nouveau nom';
+        $dto->description = 'Nouvelle description';
+
+        $this->validator
+            ->expects(self::once())
+            ->method('validate')
+            ->willReturn(new ConstraintViolationList());
+
+        $this->libraryRepository
+            ->expects(self::once())
+            ->method('nameExistsForOwner')
+            ->with('Nouveau nom', $this->user, $library)
+            ->willReturn(false);
+
+        $this->entityManager
+            ->expects(self::once())
+            ->method('flush');
+
+        $this->entityManager
+            ->expects(self::never())
+            ->method('persist');
+
+        $result = $this->libraryService->edit($dto, $library, $this->user);
+
+        self::assertSame($library, $result);
+        self::assertSame('Nouveau nom', $result->getName());
+        self::assertSame('Nouvelle description', $result->getDescription());
+        self::assertInstanceOf(\DateTimeImmutable::class, $result->getUpdatedAt());
+    }
+
+    public function testEditThrowsExceptionWhenNameIsEmpty(): void
+    {
+        $library = new Library();
+        $library->setName('Collecion');
+        $library->setOwner($this->user);
+
+        $dto = new LibraryEditDto();
+        $dto->name = '   ';
+
+        $this->validator
+            ->expects(self::once())
+            ->method('validate')
+            ->willReturn(new ConstraintViolationList());
+
+        $this->libraryRepository
+            ->expects(self::never())
+            ->method('nameExistsForOwner');
+
+        $this->entityManager
+            ->expects(self::never())
+            ->method('flush');
+
+        $this->expectException(BadRequestHttpException::class);
+
+        $this->libraryService->edit($dto, $library, $this->user);
+    }
+
+    public function testEditAllowsExistingNameOfCurrentLibrary(): void
+    {
+        $library = new Library();
+        $library->setName('Collection');
+        $library->setDescription('Ancienne description');
+        $library->setOwner($this->user);
+
+        $dto = new LibraryEditDto();
+        $dto->name = 'Collection';
+        $dto->description = 'Nouvelle description';
+
+        $this->validator
+            ->expects(self::once())
+            ->method('validate')
+            ->willReturn(new ConstraintViolationList());
+
+        $this->libraryRepository
+            ->expects(self::once())
+            ->method('nameExistsForOwner')
+            ->with('Collection', $this->user, $library)
+            ->willReturn(false);
+
+        $this->entityManager
+            ->expects(self::once())
+            ->method('flush');
+
+        $result = $this->libraryService->edit($dto, $library, $this->user);
+
+        self::assertSame('Collection', $result->getName());
+        self::assertSame('Nouvelle description', $result->getDescription());
+    }
+
+    public function testEditThrowsExceptionWhenDtoIsInvalid(): void
+    {
+        $library = new Library();
+        $library->setName('Collection');
+        $library->setOwner($this->user);
+
+        $dto = new LibraryEditDto();
+        $dto->name = str_repeat('a', 251);
+
+        $violation = new ConstraintViolation(
+            'Le nom ne peut pas dépasser 250 caractères.',
+            null,
+            [],
+            $dto,
+            'name',
+            $dto->name
+        );
+
+        $violations = new ConstraintViolationList([$violation]);
+
+        $this->validator
+            ->expects(self::once())
+            ->method('validate')
+            ->willReturn($violations);
+
+        $this->libraryRepository
+            ->expects(self::never())
+            ->method('nameExistsForOwner');
+
+        $this->entityManager
+            ->expects(self::never())
+            ->method('flush');
+
+        $this->expectException(ValidationFailedException::class);
+
+        $this->libraryService->edit($dto, $library, $this->user);
     }
 
 }
