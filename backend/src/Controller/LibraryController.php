@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\DTO\LibraryDto\LibraryCreateDto;
 use App\DTO\LibraryDto\LibraryEditDto;
 use App\Entity\Library;
+use App\Entity\Project;
 use App\Security\LibraryVoter;
 use App\Service\DevelopmentUserProvider;
 use App\Service\LibraryService;
@@ -68,7 +69,7 @@ final class LibraryController extends AbstractController
     ): JsonResponse {
         //  $this->denyAccessUnlessGranted(
         //     LibraryVoter::EDIT,
-        //     new Library()
+        //     $library
         // );
         try {
             $dto = $serializer->deserialize(
@@ -95,5 +96,28 @@ final class LibraryController extends AbstractController
         ], Response::HTTP_CREATED, [], [
             'groups' => ['library:read'],
         ]);
+    }
+
+    #[Route('/add/{library}/project/{project}', name: '_add_project', methods: ['POST'])]
+    public function addProjectToLibrary(
+        Library $library,
+        Project $project,
+        LibraryService $libraryService,
+        // le temps du développement
+        DevelopmentUserProvider $userProvider,
+    ): JsonResponse {
+        //  $this->denyAccessUnlessGranted(
+        //     LibraryVoter::EDIT,
+        //     $library
+        // );
+
+        // $user = $this->getUser();
+        $user = $userProvider->getUser();
+
+        $libraryService->addProjectToLibrary($user, $library, $project);
+
+        return $this->json([
+            'message' => 'Projet ajouté à la collection',
+        ], Response::HTTP_CREATED);
     }
 }
