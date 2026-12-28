@@ -5,9 +5,11 @@ namespace App\Service;
 use App\DTO\LibraryDto\LibraryCreateDto;
 use App\DTO\LibraryDto\LibraryEditDto;
 use App\Entity\Library;
+use App\Entity\Project;
 use App\Entity\User;
 use App\Repository\LibraryRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpFoundation\File\Exception\AccessDeniedException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\Validator\Exception\ValidationFailedException;
@@ -73,6 +75,25 @@ class LibraryService
         $this->em->flush();
 
         return $library;
+    }
+
+    public function addProjectToLibrary(
+        User $user,
+        Library $library,
+        Project $project,
+    ): void {
+        if ($library->getOwner() !== $user
+            || $project->getOwner() !== $user) {
+            throw new AccessDeniedException('Vous ne pouvez pas associer ces ressources.');
+        }
+
+        if ($library->getProjects()->contains($project)) {
+            throw new \DomainException('Ce projet est déjà présent dans cette collection.');
+        }
+
+        $library->addProject($project);
+
+        $this->em->flush();
     }
 
     private function validateDto(object $dto): void

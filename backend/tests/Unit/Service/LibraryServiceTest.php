@@ -5,11 +5,14 @@ namespace App\Tests\Unit\Service;
 use App\DTO\LibraryDto\LibraryCreateDto;
 use App\DTO\LibraryDto\LibraryEditDto;
 use App\Entity\Library;
+use App\Entity\Project;
 use App\Entity\User;
 use App\Repository\LibraryRepository;
 use App\Service\LibraryService;
 use Doctrine\ORM\EntityManagerInterface;
+use DomainException;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\File\Exception\AccessDeniedException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\Validator\Exception\ValidationFailedException;
@@ -27,6 +30,8 @@ class LibraryServiceTest extends TestCase
     private LibraryRepository $libraryRepository;
     private LibraryService $libraryService;
     private User $user;
+    private Library $library;
+    private Project $project;
 
     protected function setUp(): void
     {
@@ -43,6 +48,8 @@ class LibraryServiceTest extends TestCase
     );
 
         $this->user = new User();
+        $this->library = new Library();
+        $this->project = new Project();
 
         $this->libraryService = new LibraryService(
             $this->entityManager,
@@ -344,6 +351,66 @@ class LibraryServiceTest extends TestCase
         $this->expectException(ValidationFailedException::class);
 
         $this->libraryService->edit($dto, $library, $this->user);
+    }
+
+    public function testAddProjectToLibrarySuccessfully(): void
+    {
+        $this->library->setOwner($this->user);
+        $this->project->setOwner($this->user);
+
+        $this->entityManager
+            ->expects($this->once())
+            ->method('flush');
+
+        $this->libraryService->addProjectToLibrary(
+            $this->user,
+            $this->library,
+            $this->project
+        );
+
+        $this->assertTrue(
+            $this->library->getProjects()->contains($this->project)
+        );
+    }
+
+    public function testAddProjectAlreadyInLibrary(): void
+    {
+        $this->library->setOwner($this->user);
+        $this->project->setOwner($this->user);
+
+        $this->library->addProject($this->project);
+
+        $this->entityManager
+            ->expects($this->never())
+            ->method('flush');
+
+        $this->expectException(DomainException::class);
+
+        $this->libraryService->addProjectToLibrary(
+            $this->user,
+            $this->library,
+            $this->project
+        );
+    }
+
+    public function testAddProjectWithDifferentUsers(): void
+    {
+        $otherUser = new User();
+
+        $this->library->setOwner($this->user);
+        $this->project->setOwner($otherUser);
+
+        $this->entityManager
+            ->expects($this->never())
+            ->method('flush');
+
+        $this->expectException(AccessDeniedException::class);
+
+        $this->libraryService->addProjectToLibrary(
+            $this->user,
+            $this->library,
+            $this->project
+        );
     }
 
 }

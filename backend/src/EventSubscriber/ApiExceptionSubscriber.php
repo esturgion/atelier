@@ -23,7 +23,7 @@ class ApiExceptionSubscriber implements EventSubscriberInterface
     {
         $exception = $event->getThrowable();
 
-        // 1. Erreurs de validation du DTO
+        // Erreurs de validation du DTO
         if ($exception instanceof ValidationFailedException) {
             $errors = [];
 
@@ -42,7 +42,7 @@ class ApiExceptionSubscriber implements EventSubscriberInterface
             return;
         }
 
-        // 2. Erreurs HTTP déjà connues de Symfony
+        // Erreurs HTTP déjà connues de Symfony
         if ($exception instanceof HttpExceptionInterface) {
             $event->setResponse(new JsonResponse([
                 'message' => $exception->getMessage(),
@@ -51,12 +51,21 @@ class ApiExceptionSubscriber implements EventSubscriberInterface
             return;
         }
 
-        // 3. Erreurs inattendues
+        // Erreurs métier
+        if ($exception instanceof \DomainException) {
+            $event->setResponse(new JsonResponse([
+                'message' => $exception->getMessage(),
+            ], 409));
+
+            return;
+        }
+
+        // Erreurs inattendues
         $event->setResponse(new JsonResponse([
             'message' => 'Une erreur interne est survenue.',
         ], 500));
 
-        // 4. Erreurs d'autorisation
+        // Erreurs d'autorisation
         if ($exception instanceof AccessDeniedException) {
             $event->setResponse(new JsonResponse([
                 'message' => 'Vous n\'êtes pas autorisé à effectuer cette action.',
