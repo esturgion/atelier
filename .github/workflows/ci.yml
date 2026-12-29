@@ -59,6 +59,7 @@ jobs:
       # - name: Run integration tests
       #   run: composer test:inte
 
+  
   frontend:
     name: Frontend Quality Checks
     runs-on: ubuntu-latest
@@ -83,6 +84,9 @@ jobs:
 
       - name: Check ESLint
         run: npm run lint
+
+      - name: Run unit tests
+        run: npm run test:run
 
       - name: Check Prettier
         run: npm run format:check
