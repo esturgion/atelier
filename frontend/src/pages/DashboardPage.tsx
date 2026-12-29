@@ -7,7 +7,7 @@ import ConfirmModal from '../components/generic/ConfirmModal/ConfirmModal';
 import { archiveProject } from '../services/projectService';
 import { useToast } from '../utils/hook/useToast';
 import AppToast from '../components/generic/AppToast';
-import ProjectCreateModal from '../components/project/ProjectCreateModal';
+import ProjectCreateModal from '../components/project/projectCreateModal/ProjectCreateModal';
 
 function DashboardPage() {
   const [projects, setProjects] = useState<Project[]>([]);

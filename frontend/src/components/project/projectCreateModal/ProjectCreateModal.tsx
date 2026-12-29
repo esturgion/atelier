@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Modal, Button, Form } from 'react-bootstrap';
 
-import type { Project, ProjectCreateData } from '../../utils/type/Project';
-import { createProject } from '../../services/projectService';
+import type { Project, ProjectCreateData } from '../../../utils/type/Project';
+import { createProject } from '../../../services/projectService';
 
 interface ProjectCreateModalProps {
   show: boolean;
@@ -96,7 +96,7 @@ function ProjectCreateModal({ show, onClose, onProjectCreated }: ProjectCreateMo
       </Modal.Header>
 
       <Modal.Body>
-        <Form id="create-project-form" onSubmit={handleSubmit}>
+        <Form id="create-project-form" onSubmit={handleSubmit} noValidate>
           {generalError && (
             <div className="alert alert-danger" role="alert">
               {generalError}
