@@ -100,7 +100,7 @@ final class ProjectController extends AbstractController
 
         return $this->json([
             'project' => $project,
-            'message' => 'Le projet a été créé avec succès',
+            'message' => 'Le projet créé avec succès',
         ], Response::HTTP_CREATED, [], [
             'groups' => ['project:read'],
         ]);

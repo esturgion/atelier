@@ -7,6 +7,7 @@ import ConfirmModal from '../components/generic/ConfirmModal/ConfirmModal';
 import { archiveProject } from '../services/projectService';
 import { useToast } from '../utils/hook/useToast';
 import AppToast from '../components/generic/AppToast';
+import ProjectCreateModal from '../components/project/projectCreateModal/ProjectCreateModal';
 
 function DashboardPage() {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -21,6 +22,7 @@ function DashboardPage() {
     resetModal,
   } = useConfirmModal<Project>();
   const { toast, showToast, hideToast } = useToast();
+  const [showCreateModal, setShowCreateModal] = useState<boolean>(false);
 
   async function handleConfirm() {
     if (!selectedProject || !action) {
@@ -76,6 +78,13 @@ function DashboardPage() {
   return (
     <div className="container-fluid">
       <h2 className="mb-4 text-center text-md-start">Projets</h2>
+      <button
+        className="btn btn-primary mb-3"
+        onClick={() => setShowCreateModal(true)}
+        aria-label="Créer un projet"
+      >
+        Créer
+      </button>
 
       {projects.length === 0 ? (
         <p>Aucun projet à afficher.</p>
@@ -92,6 +101,17 @@ function DashboardPage() {
           ))}
         </div>
       )}
+
+      <ProjectCreateModal
+        show={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        onProjectCreated={(newProject) => {
+          setProjects((currentProjects) => [newProject, ...currentProjects]);
+
+          setShowCreateModal(false);
+          showToast('Le projet a été créé avec succès.', 'success');
+        }}
+      />
 
       <ConfirmModal
         show={show}

@@ -5,3 +5,13 @@ export interface Project {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface ProjectsResponse {
+  projects: Project[];
+  message: string;
+}
+
+export interface ProjectCreateData {
+  title: string;
+  description: string;
+}

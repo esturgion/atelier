@@ -10,7 +10,23 @@ export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): 
   });
 
   if (!response.ok) {
-    throw new Error(`Erreur HTTP : ${response.status}`);
+    let message = `Erreur HTTP : ${response.status}`;
+
+    try {
+      const errorData = await response.json();
+
+      if (errorData.message) {
+        message = errorData.message;
+      }
+    } catch {
+      // La réponse ne contient pas de JSON exploitable.
+    }
+
+    throw new Error(message);
+  }
+
+  if (response.status === 204) {
+    return undefined as T;
   }
 
   return response.json() as Promise<T>;

@@ -20,6 +20,9 @@ cd "$ROOT_DIR/frontend" || exit 1
 echo "=== Frontend : lint ==="
 npm run lint || exit 1
 
+echo "=== Frontend : tests unitaires ==="
+npm run test:run || exit 1
+
 echo "=== Frontend : format ==="
 npm run format:check || exit 1
 
